@@ -99,6 +99,9 @@ func Load(path string) (Config, error) {
 	}
 
 	cfg.applyDefaults()
+	if err := hydrateAV(path, &cfg); err != nil {
+		return cfg, err
+	}
 	return cfg, nil
 }
 
@@ -113,6 +116,10 @@ func (cfg *Config) applyDefaults() {
 
 func Save(path string, cfg Config) error {
 	cfg.applyDefaults()
+	var err error
+	if cfg, err = prepareAV(path, cfg); err != nil {
+		return err
+	}
 
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return err
